@@ -1,0 +1,14 @@
+{
+  "name": "@three-in-a-row/game",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": ["engine", "board"],
+  "scripts": {
+    "test": "npm test --workspace engine",
+    "typecheck": "tsc -p engine && tsc -p board"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^1.6.1"
+  }
+}

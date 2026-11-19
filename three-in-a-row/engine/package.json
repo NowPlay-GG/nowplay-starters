@@ -1,0 +1,18 @@
+{
+  "name": "@three-in-a-row/engine",
+  "version": "0.0.0",
+  "private": true,
+  "builder": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/cartridge.ts",
+    "./cartridge": "./src/cartridge.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@nowplay/sdk": "^0.1.1"
+  }
+}

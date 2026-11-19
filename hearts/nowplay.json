@@ -1,0 +1,14 @@
+{
+  "id": "hearts",
+  "title": "Hearts",
+  "tags": [],
+  "previewVideoUrl": null,
+  "remixedFrom": null,
+  "listing": {
+    "variants": [{ "id": "match" }, { "id": "single_hand" }],
+    "hasTutorial": true,
+    "hasLadder": true,
+    "hasFeats": true,
+    "botPersonalities": []
+  }
+}

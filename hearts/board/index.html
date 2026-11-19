@@ -1,0 +1,29 @@
+<!doctype html>
+<!--
+  Hearts' board: a page of its own. The platform shows it in a sandboxed
+  iframe on every screen that draws a board, and it talks to the page only
+  through the frame protocol (src/Board.svelte). It may run scripts and
+  nothing else: no cookies, no storage, no forms, no popups.
+
+  Draw only inside this page. Its width is the host's; the board tells the host
+  the height it needs. The end-of-game card is the platform's.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hearts</title>
+    <style>
+      /* The host's design tokens arrive with the theme message and land on :root. */
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-b);
+      }
+    </style>
+  </head>
+  <body>
+    <script type="module" src="./board.ts"></script>
+  </body>
+</html>

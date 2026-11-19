@@ -1,0 +1,42 @@
+<!doctype html>
+<!--
+  Three in a Row's board: a page of its own, which the platform shows in a
+  sandboxed iframe and talks to only through the frame protocol (board.ts).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Three in a Row</title>
+    <style>
+      /* The host's design tokens arrive with the theme message and land on :root. */
+      body {
+        margin: 0;
+        background: var(--bg, transparent);
+        color: var(--ink, inherit);
+        font-family: var(--font-b, system-ui), sans-serif;
+      }
+      main {
+        padding: 16px;
+        text-align: center;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        width: min(100%, 300px);
+        margin: 0 auto;
+      }
+      .grid button {
+        aspect-ratio: 1;
+        font: inherit;
+        font-size: 40px;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="board"></main>
+    <script type="module" src="./board.ts"></script>
+  </body>
+</html>

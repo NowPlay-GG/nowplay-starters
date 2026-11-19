@@ -1,0 +1,17 @@
+{
+  // The board's typecheck program: a page, so it has the DOM where the rules
+  // do not. Run as it is, like the rules (`engine/tsconfig.json`).
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "noUnusedLocals": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["board.ts"]
+}
