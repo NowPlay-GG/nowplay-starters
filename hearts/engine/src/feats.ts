@@ -2,24 +2,15 @@
  * Hearts' feats: the moments a player does something this game has a name for.
  *
  * Each is a pure function of `(before, action, after, seat)`, and the platform
- * asks it only of the seat that moved. The banner, the achievement and the
- * count in review are the platform's.
+ * asks it of every seat on every move, whoever made it. The banner, the
+ * achievement and the count in review are the platform's.
  *
  * ## The hand that just ended
  *
  * Two of them are about how a hand ended for a seat, and in Hearts the hand
  * usually ends on somebody else's card: whoever plays the thirteenth trick's
- * last card. So each seat reads the hand on its **own first move of the next
- * one**, its pass (or, in a hand with no pass, its card to the first trick),
- * when `before.lastHand` is the hand just scored. Every seat makes exactly one
- * such move a hand, so a hand is read once per seat.
- *
- * The game's last hand has no next one. It is read on the move that ends the
- * game, and so only by the seat that played that card.
- * A known limit: a moon or a clean hand in a game's last hand (so every one
- * in a single hand: the ladder, the daily, the tutorial) reaches only the seat
- * whose card ended it, one time in four. The platform asks a feat of the mover
- * alone; asking every seat at a hand's end would lift it.
+ * last card. So they read the hand on the move that ends it, for every seat,
+ * whoever played that card. A hand ends once, so each seat reads it once.
  *
  * ## Where they run
  *
@@ -29,18 +20,17 @@
  * trick, the hand number, the scores and the last hand's summary. Never
  * `hands`, which a view does not carry.
  */
-import type { FeatDetector, SeatId } from '@nowplay/sdk';
+import type { FeatDetector } from '@nowplay/sdk';
 import { playerOf } from './seats';
-import { passOffset, QUEEN_OF_SPADES, suitOf } from './engine/rules';
+import { QUEEN_OF_SPADES, suitOf } from './engine/rules';
 import type { HeartsMove, HeartsState } from './engine/types';
 
 type Detector = FeatDetector<HeartsState, HeartsMove>;
 
-/** The hand this seat's move closes for it, as its summary, or null: see the module comment. */
-function closedHand(before: HeartsState, action: HeartsMove, after: HeartsState, seat: SeatId): HeartsState['lastHand'] {
-  if (before.result === null && after.result !== null) return before.toMove === playerOf(seat) ? after.lastHand : null;
-  const firstOfHand = action.k === 'pass' || (before.trickNo === 0 && passOffset(before.handNo) === 0);
-  return before.handNo > 0 && firstOfHand ? before.lastHand : null;
+/** The hand this move ended, as its summary, or null: see the module comment. */
+function endedHand(before: HeartsState, after: HeartsState): HeartsState['lastHand'] {
+  const ended = after.handNo > before.handNo || (before.result === null && after.result !== null);
+  return ended ? after.lastHand : null;
 }
 
 /** Every heart and the queen of spades in one hand: the other three take 26 each. */
@@ -48,7 +38,7 @@ export const shotTheMoon: Detector = {
   id: 'shot-the-moon',
   name: 'Shot the Moon',
   description: 'Took every heart and the queen of spades in one hand, and gave everyone else 26.',
-  detect: (before, action, after, seat) => closedHand(before, action, after, seat)?.moon === playerOf(seat),
+  detect: (before, _action, after, seat) => endedHand(before, after)?.moon === playerOf(seat),
 };
 
 /** A hand with no point taken, when nobody shot the moon. */
@@ -56,8 +46,8 @@ export const cleanHand: Detector = {
   id: 'clean-hand',
   name: 'Clean Hand',
   description: 'Finished a hand without taking a single point.',
-  detect: (before, action, after, seat) => {
-    const hand = closedHand(before, action, after, seat);
+  detect: (before, _action, after, seat) => {
+    const hand = endedHand(before, after);
     return hand !== null && hand.moon === null && hand.points[playerOf(seat)] === 0;
   },
 };

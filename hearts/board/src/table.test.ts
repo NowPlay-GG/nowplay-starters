@@ -244,9 +244,10 @@ describe('game over, when the platform sends its result', () => {
     expect(said(table(after)!, after, t)).toBe('Game over: Di wins on 0 points. A bot played on for Bo.');
   });
 
-  it('counts a hand played to its end once, framed as live frames it: the platform\'s result in the view\'s own `result`', () => {
-    // A one-hand game played out by real moves. On live, GAME_OVER writes the
-    // platform's object into `result` for every game, a natural end included.
+  it('counts a hand played to its end once, framed as an older live host framed it: the platform\'s result in the view\'s own `result`', () => {
+    // A one-hand game played out by real moves. An older live host sent its
+    // whole store, where the platform writes its own object into `result`
+    // for every game, a natural end included.
     let s = create('x0123456789abcdef0123456789abcdef', 'single_hand');
     for (let i = 0; i < 80 && s.result === null; i++) s = applyMove(s, legalMoves(s)[0]);
     expect(s.result).not.toBeNull();

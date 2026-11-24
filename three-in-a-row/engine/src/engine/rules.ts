@@ -40,6 +40,20 @@ export function isOver(state: ThreeInARowState): boolean {
   return state.result !== null;
 }
 
+/** The empty squares that would complete a line for `player`: two or more is a fork. */
+export function winningSquares(cells: (Player | null)[], player: Player): number[] {
+  const squares = LINES.flatMap((line) => {
+    const empty = line.filter((i) => cells[i] === null);
+    return empty.length === 1 && line.every((i) => cells[i] === player || cells[i] === null) ? empty : [];
+  });
+  return [...new Set(squares)];
+}
+
+/** How many lines `player` could still complete: those the other side has not marked. */
+export function openLines(cells: (Player | null)[], player: Player): number {
+  return LINES.filter((line) => line.every((i) => cells[i] === null || cells[i] === player)).length;
+}
+
 /** Who has a line, `'draw'` on a full grid without one, or `null` while play goes on. */
 function resultOf(cells: (Player | null)[]): ThreeInARowState['result'] {
   for (const [a, b, c] of LINES) {

@@ -97,11 +97,12 @@ export function table(frame: FrameView): TableModel | null {
    *
    * Read from the position: the thirteenth trick of the last hand is the only
    * time `trickNo` reaches 13, since any other hand's deals the next. Not from
-   * `result` alone: on a live table the view is the platform's whole store,
-   * and GAME_OVER writes its own object there at every end, a hand played out
-   * as much as one a clock stopped. Hearts' own result, a seat or `'draw'`,
-   * still counts where the field is Hearts'.
+   * `result` alone: an older live host sent the platform's whole store as the
+   * view, where the platform writes its own result object at every end, a
+   * hand played out as much as one a clock stopped. A current host sends
+   * Hearts' view alone. Hearts' own result, a seat or `'draw'`, still counts.
    */
+  // The `typeof` test exists only for an older host still in service; it goes once every host sends a board its view alone.
   const played = view.trickNo >= 13 || (view.result !== null && typeof view.result !== 'object');
   /** Over on the board, or ended by the platform before it was (everyone else stopped playing). */
   const over = played || !!frame.result;

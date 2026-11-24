@@ -4,10 +4,11 @@
   "private": true,
   "workspaces": ["engine", "board"],
   "scripts": {
-    "test": "npm test --workspace engine",
-    "typecheck": "tsc -p engine && tsc -p board"
+    "test": "npm test --workspaces",
+    "typecheck": "npm run typecheck --workspaces"
   },
   "devDependencies": {
+    "nowplay": "^0.2.0",
     "typescript": "^5.9.3",
     "vitest": "^1.6.1"
   }

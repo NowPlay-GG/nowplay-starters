@@ -15,8 +15,18 @@ a draw.
   line, and `score` does the same.
 - **A move in words.** `describeAction` writes the line in the move log, such as
   "Ada takes the centre". It is optional, and always worth declaring.
+- **A house that blocks.** `evaluate` lets the platform's house, which plays
+  the daily and the ladder and sets par, see a square that wins and a fork. A
+  house without one sees only a win, so it never blocks.
+- **A ladder on one deal.** Every rung opens on the same grid, so the three
+  rungs differ by their star curves alone, each held under `scoreCeiling`: a
+  win is the best any game ends on.
+- **A feat.** `fork` goes to the seat whose own move left two winning squares.
+  The platform asks it of every seat on every move, so it checks who moved.
+- **Slow play.** `listing.supportsAsync` in `nowplay.json` asks for games
+  played a move at a time, hours apart, as well as the live table.
 - **Tests of the rules themselves.** `engine/src/cartridge.test.ts` checks wins,
-  draws and legal moves beside the conformance run: a cartridge can conform and
+  draws, legal moves, the house, par and the feat beside the conformance run: a cartridge can conform and
   still play the wrong game.
 - **A board that takes clicks.** `board/board.ts` draws the grid as nine
   buttons, each named for a screen reader, and only the seat to move can press

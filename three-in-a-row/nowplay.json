@@ -2,13 +2,17 @@
   "id": "three-in-a-row",
   "title": "Three in a Row",
   "tags": [],
+  "description": "Mark three squares in a line before your opponent does.",
+  "rules": "Two players take turns marking an empty square of a three by three grid.\nThe first to mark a whole row, column or diagonal wins.\nA full grid with no line is a draw.",
+  "art": { "cover": null, "screenshots": [] },
   "previewVideoUrl": null,
   "remixedFrom": null,
   "listing": {
     "variants": [],
     "hasTutorial": false,
-    "hasLadder": false,
-    "hasFeats": false,
-    "botPersonalities": []
+    "hasLadder": true,
+    "hasFeats": true,
+    "botPersonalities": [],
+    "supportsAsync": true
   }
 }

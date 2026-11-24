@@ -1,6 +1,6 @@
 /**
- * Hearts' feats: each fires on the move it names, for the seat that
- * made it, and says the same of a seat's served view as of the whole position.
+ * Hearts' feats: each fires on the move it names, for the seat it names, and
+ * says the same of a seat's served view as of the whole position.
  */
 import { describe, expect, it } from 'vitest';
 import { mulberry32 } from '@nowplay/sdk';
@@ -29,35 +29,36 @@ function lastCard(variant: HeartsState['variant'], taken: number[]): HeartsState
 const fired = (before: HeartsState, move: HeartsMove, after: HeartsState, seat: string) =>
   HEARTS_FEATS.filter((f) => f.detect(before, move, after, seat as never)).map((f) => f.id);
 
-describe('the hand a seat closes', () => {
-  it('is read on the move that ends the game, by the seat that played it', () => {
-    const before = lastCard('single_hand', [26, 0, 0, 0]);
+describe('the hand that ends', () => {
+  it('is read on the move that ends the game, by every seat, whoever played it', () => {
+    // P2 shot the moon and P1 played the card that ended the game.
+    const before = lastCard('single_hand', [0, 26, 0, 0]);
     const move: HeartsMove = { k: 'play', c: '6C' };
     const after = applyMove(before, move);
-    expect(after.lastHand?.moon).toBe(0);
-    expect(fired(before, move, after, 'P1')).toEqual(['shot-the-moon']);
+    expect(after.lastHand?.moon).toBe(1);
+    expect(fired(before, move, after, 'P2')).toEqual(['shot-the-moon']);
+    expect(fired(before, move, after, 'P1')).toEqual([]);
   });
 
-  it('is read on a seat\'s first move of the next hand, not on the move that ended this one', () => {
+  it('is read on the move that ends the hand, not on a seat\'s first move of the next one', () => {
     const before = lastCard('match', [0, 26, 0, 0]);
     const move: HeartsMove = { k: 'play', c: '6C' };
     const next = applyMove(before, move);
-    expect(fired(before, move, next, 'P1')).toEqual([]);
+    expect(fired(before, move, next, 'P2')).toEqual(['shot-the-moon']);
 
-    // P2 shot the moon and P1 played the card that ended it: P2 is told on its pass.
     const pass = legalMoves({ ...next, toMove: 1 })[0];
-    expect(fired(next, pass, applyMove(next, pass), 'P2')).toEqual(['shot-the-moon']);
+    expect(fired(next, pass, applyMove(next, pass), 'P2')).toEqual([]);
   });
 
-  it('gives a clean hand to a seat that took nothing, and not to the other three when the moon is shot', () => {
+  it('gives a clean hand to every seat that took nothing, and to nobody when the moon is shot', () => {
     const clean = lastCard('match', [5, 21, 0, 0]);
-    const next = applyMove(clean, { k: 'play', c: '6C' });
-    const pass3 = legalMoves({ ...next, toMove: 2 })[0];
-    expect(fired(next, pass3, applyMove(next, pass3), 'P3')).toEqual(['clean-hand']);
+    const move: HeartsMove = { k: 'play', c: '6C' };
+    const next = applyMove(clean, move);
+    expect(['P1', 'P2', 'P3', 'P4'].map((seat) => fired(clean, move, next, seat))).toEqual([[], [], ['clean-hand'], ['clean-hand']]);
 
-    const shot = applyMove(lastCard('match', [0, 26, 0, 0]), { k: 'play', c: '6C' });
-    const pass = legalMoves({ ...shot, toMove: 2 })[0];
-    expect(fired(shot, pass, applyMove(shot, pass), 'P3')).toEqual([]);
+    const moon = lastCard('match', [0, 26, 0, 0]);
+    const shot = applyMove(moon, move);
+    expect(['P1', 'P3', 'P4'].map((seat) => fired(moon, move, shot, seat))).toEqual([[], [], []]);
   });
 });
 
@@ -86,35 +87,33 @@ describe('slipping the queen', () => {
 });
 
 describe('one reading of a hand per seat', () => {
-  it('fires a hand\'s moon or clean hand for a seat once when it earned one, and never twice', () => {
+  it('fires a hand\'s moon or clean hand for every seat that earned one, once, whoever ended it', () => {
     let earnedChecked = 0;
     for (const seed of [11, 12, 13, 14, 15, 16]) {
       const rng = mulberry32(seed);
       let s = create(seed);
       const reads = new Map<string, number>(); // `${hand}:${seat}` → feats fired about that hand
-      const hands: { hand: number; lastHand: NonNullable<HeartsState['lastHand']>; lastCard: number; final: boolean }[] = [];
+      const hands: { hand: number; lastHand: NonNullable<HeartsState['lastHand']> }[] = [];
       for (let ply = 0; ply < 1200 && s.result === null; ply++) {
         const moves = legalMoves(s);
         const move = moves[Math.floor(rng() * moves.length)];
-        const seat = seatOf(s.toMove);
         const next = applyMove(s, move);
-        const ended = next.result !== null;
-        if (ended || next.handNo !== s.handNo) hands.push({ hand: s.handNo, lastHand: next.lastHand!, lastCard: s.toMove, final: ended });
-        // A reading on the game's last move is about that hand; any other is about the hand before.
-        const about = ended ? s.handNo : s.handNo - 1;
-        for (const id of fired(s, move, next, seat)) {
-          if (id === 'slipped-the-queen') continue;
-          reads.set(`${about}:${seat}`, (reads.get(`${about}:${seat}`) ?? 0) + 1);
+        if (next.result !== null || next.handNo !== s.handNo) hands.push({ hand: s.handNo, lastHand: next.lastHand! });
+        // Every seat is asked about every move, as the platform asks.
+        for (const seat of ['P1', 'P2', 'P3', 'P4']) {
+          for (const id of fired(s, move, next, seat)) {
+            if (id === 'slipped-the-queen') continue;
+            reads.set(`${s.handNo}:${seat}`, (reads.get(`${s.handNo}:${seat}`) ?? 0) + 1);
+          }
         }
         s = next;
       }
-      for (const { hand, lastHand, lastCard, final } of hands) {
+      for (const { hand, lastHand } of hands) {
         for (let p = 0; p < 4; p++) {
           const earned = lastHand.moon === p || (lastHand.moon === null && lastHand.points[p] === 0);
-          const asked = !final || lastCard === p;
           const count = reads.get(`${hand}:${seatOf(p as 0)}`) ?? 0;
-          expect(count, `seed ${seed}, hand ${hand}, P${p + 1}`).toBe(earned && asked ? 1 : 0);
-          if (earned && asked) earnedChecked++;
+          expect(count, `seed ${seed}, hand ${hand}, P${p + 1}`).toBe(earned ? 1 : 0);
+          if (earned) earnedChecked++;
         }
       }
     }
@@ -136,12 +135,13 @@ describe('a feat on the served view', () => {
       for (let ply = 0; ply < 1200 && s.result === null; ply++) {
         const moves = legalMoves(s);
         const move = moves[Math.floor(rng() * moves.length)];
-        const seat = seatOf(s.toMove);
         const next = applyMove(s, move);
-        const whole = fired(s, move, next, seat);
-        const view = (x: HeartsState) => heartsCartridge.getStateForSeat!(x, seat) as unknown as HeartsState;
-        expect(fired(view(s), move, view(next), seat)).toEqual(whole);
-        whole.forEach((id) => seen.add(id));
+        for (const seat of ['P1', 'P2', 'P3', 'P4']) {
+          const whole = fired(s, move, next, seat);
+          const view = (x: HeartsState) => heartsCartridge.getStateForSeat!(x, seat as never) as unknown as HeartsState;
+          expect(fired(view(s), move, view(next), seat)).toEqual(whole);
+          whole.forEach((id) => seen.add(id));
+        }
         s = next;
       }
     }

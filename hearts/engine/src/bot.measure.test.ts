@@ -11,7 +11,8 @@
  * `MEASURE_BOTS` is the number of games; seats rotate with the seed, so the
  * rollout bot sits in two seats of each game and a random mover in the others.
  * The rollout bot is handed a world its seat could be in (`worldFor`), as the
- * platform hands it one, never the deal.
+ * platform hands it one, never the deal. `MEASURE_BLIND=1` hands it an
+ * `evaluate` that cannot see the hand (below).
  */
 import { describe, it } from 'vitest';
 import { bestMove, measureBots, rolloutMove, withDefaults, worldFor, type Seed, type StarCurve } from '@nowplay/sdk';
@@ -20,7 +21,18 @@ import { compareCards, rankOf } from './engine/rules';
 import type { HeartsMove, HeartsState } from './engine/types';
 
 const GAMES = Number(process.env.MEASURE_BOTS ?? 0);
-const cartridge = withDefaults(heartsCartridge);
+
+/**
+ * With `MEASURE_BLIND` set, the rollout bot judges positions as Hearts did
+ * before its `evaluate` read the hand: scores and points taken only. Emptying
+ * every hand is exactly that, since a hand's term is zero for no cards. It
+ * asks whether the bot itself, not `evaluate`, can pass well.
+ */
+const BLIND = Boolean(process.env.MEASURE_BLIND);
+const handless = (state: HeartsState): HeartsState => ({ ...state, hands: state.hands.map(() => []) });
+const cartridge = withDefaults(
+  BLIND ? { ...heartsCartridge, evaluate: (state: HeartsState, seat: Parameters<NonNullable<typeof heartsCartridge.evaluate>>[1]) => heartsCartridge.evaluate!(handless(state), seat) } : heartsCartridge,
+);
 const seeds: Seed[] = Array.from({ length: GAMES }, (_, i) => i + 1);
 
 /** The rollout bot, handed a world its seat could be in. */
@@ -100,12 +112,13 @@ describe.skipIf(STARS === 0)('the ladder, measured', () => {
 
 describe.skipIf(GAMES === 0)('the bots, measured', () => {
   /**
-   * A pass is one move of 286, so the default budget (`ROLLOUT_BUDGET`, 4,000
-   * plies) affords each candidate its own ply and nothing after: the rollout
-   * bot judges a pass by `evaluate` on the position one ply on, before the
-   * cards change hands or, for the last seat to commit, just after. Only the
-   * hand `evaluate` counts tells those positions apart. This prices it: the
-   * same bot against itself with a pass of its three highest cards.
+   * A pass is one move of 286, more than the default budget (`ROLLOUT_BUDGET`,
+   * 4,000 plies) can look past evenly, so the rollout bot plays them in rounds
+   * and keeps the better half of each: `evaluate` on the position one ply on
+   * makes the first cuts, before the cards change hands or, for the last seat
+   * to commit, just after, and the last rounds play the survivors into the
+   * hand. This prices it: the same bot against itself with a pass of its
+   * three highest cards.
    */
   it('prints how the rollout bot passes against a bot that passes high', () => {
     const highest = (state: HeartsState): HeartsMove => {

@@ -209,6 +209,9 @@ export const heartsCartridge: CartridgeDeclaration<HeartsState, HeartsMove, Seat
     return `${points} ${points === 1 ? 'point' : 'points'}`;
   },
 
+  /** Item 26: `score` is minus the points taken, and the moon adds to the others, so no seat ends above 0. */
+  scoreCeiling: 0,
+
   /**
    * The points a card takes, when it completes a trick the mover wins, as a
    * loss: `score` falls by that much, and the table shows "-13", not "+13".

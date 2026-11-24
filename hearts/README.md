@@ -16,9 +16,9 @@ when someone reaches 100, and the lowest score wins.
 - **Hidden information.** `getStateForSeat` serves each seat its own hand and
   every other seat's count, `sample` deals the cards a seat cannot see so the
   bots can think without cheating, `publicAction` keeps a pass sealed, and
-  `revealedInFull` says when a finished game has shown every card. The
-  conformance test passes a `twin`, which is what catches a sampler that forgets
-  to redraw something.
+  `revealedInFull` says when a finished game has shown every card. Its twin,
+  `engine/src/twin.ts`, which `nowplay validate` holds every view and sample
+  to, is what catches a sampler that forgets to redraw something.
 - **Seats that act at once.** The pass is `simultaneous`: all four seats choose,
   and nobody sees a pass until every seat has made one.
 - **Four seats.** `seats.ts` maps the platform's `P1` to `P4` to the rules'
@@ -34,7 +34,8 @@ when someone reaches 100, and the lowest score wins.
   clean hand and slipping someone the queen.
 - **A board on the card kit.** `board/` draws the table with `@nowplay/cards`
   in Svelte, and keeps every decision in `board/src/table.ts`, which its tests
-  check.
+  check. `Board.svelte.test.ts` mounts the table; `svelte-check` typechecks the
+  component and `nowplay test` runs both, `.svelte` files compiled.
 
 ## Run it
 
@@ -43,7 +44,8 @@ With the CLI installed (`npm install -g nowplay`):
 ```sh
 npm install
 nowplay validate
-npm test --workspaces   # the engine's tests and the board's
+npm run typecheck --workspaces   # tsc over the engine, svelte-check over the board
+npm test --workspaces            # the engine's tests and the board's
 nowplay dev
 ```
 

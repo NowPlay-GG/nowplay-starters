@@ -1,8 +1,8 @@
 {
   // The board's typecheck program: a page, so it has the DOM where the rules
-  // do not. It checks the TypeScript; tsc cannot read a `.svelte` file, and a
-  // builder package may run nothing but tsc, so Board.svelte holds drawing
-  // only and every decision is in src/table.ts, which this checks and tests.
+  // do not. `svelte-check` reads it, and checks Board.svelte with the
+  // TypeScript. Board.svelte still holds drawing only: every decision is in
+  // src/table.ts, where a test names the rule.
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",

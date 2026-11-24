@@ -5,7 +5,7 @@
  * game alone.
  *
  * The cartridge declares this list as `variants`, and `nowplay.json`'s
- * listing names the same ids.
+ * listing names the same variants, every field, for the portal to show.
  */
 import type { GameVariant } from '@nowplay/sdk';
 

@@ -4,12 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json"
+    "test": "nowplay test",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --threshold error"
   },
   "dependencies": {
-    "@nowplay/cards": "^0.1.1",
-    "@nowplay/sdk": "^0.1.1",
+    "@nowplay/cards": "^0.2.0",
+    "@nowplay/sdk": "^0.2.0",
     "svelte": "^5.53.6"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0",
+    "svelte-check": "^4.3.0"
   }
 }

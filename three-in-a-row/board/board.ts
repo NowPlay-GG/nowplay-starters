@@ -6,7 +6,7 @@
  * and sends back a `move`. The board is never trusted: the platform checks
  * every move it sends, like any other player's.
  */
-import { joinHost, type FrameView } from '@nowplay/sdk';
+import { joinHost, type BoardResult, type FrameView } from '@nowplay/sdk';
 import type { ThreeInARowMove, ThreeInARowView } from '../engine/src/engine/types';
 
 /** The seat a side of the rules sits in, as `seatOf` in `cartridge.ts` maps it. */
@@ -41,11 +41,14 @@ function draw(view: ThreeInARowView | null, frame: FrameView): void {
   const name = (side: 0 | 1) => `${frame.players.seats[SEATS[side]] ?? SEATS[side]} (${MARKS[side]})`;
   status.textContent =
     view === null ? 'Waiting for the game.'
+    : frame.result ? verdict(frame.result, frame, name)
     : view.result === null ? `${name(view.toMove)} to move.`
+    // The position is over, but the host has not finished the game: its result may differ, so name no winner yet.
+    : frame.status !== 'finished' ? 'Game over.'
     : view.result === 'draw' ? 'A draw.'
     : `${name(view.result)} wins.`;
   // A square can be pressed by the seat to move, while it is empty and no move of theirs is on its way.
-  const canMove = view !== null && frame.interactive && !frame.movePending && view.result === null;
+  const canMove = view !== null && frame.interactive && !frame.movePending && view.result === null && !frame.result;
   squares.forEach((square, cell) => {
     const mark = view?.cells[cell] ?? null;
     square.textContent = mark === null ? '' : MARKS[mark];
@@ -53,3 +56,22 @@ function draw(view: ThreeInARowView | null, frame: FrameView): void {
     square.disabled = !canMove || mark !== null;
   });
 }
+
+/**
+ * Who won, as the platform recorded it. When a player leaves, a bot plays their
+ * seat on, so the position can say one thing and the result another: the result
+ * is the one the player's card shows.
+ */
+function verdict(result: BoardResult, frame: FrameView, name: (side: 0 | 1) => string): string {
+  // A player who left a table that plays on is sent their own place alone.
+  if (!SEATS.every((seat) => seat in result.places)) {
+    const place = frame.seat === null ? undefined : result.places[frame.seat];
+    return place ? `Your game is over: you finish ${PLACES[place - 1] ?? `in place ${place}`}.` : 'Your game is over.';
+  }
+  const winners = ([0, 1] as const).filter((side) => result.places[SEATS[side]] === 1);
+  const left = result.left.map((seat) => frame.players.seats[seat] ?? seat);
+  const line = winners.length === 1 ? `${name(winners[0])} wins.` : winners.length > 1 ? 'A draw.' : 'It counts for nobody.';
+  return left.length > 0 ? `${line} ${left.join(' and ')} left.` : line;
+}
+
+const PLACES = ['first', 'second'];
