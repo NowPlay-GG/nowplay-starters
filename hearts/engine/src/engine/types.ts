@@ -5,7 +5,7 @@
  * Both are **JSON round-trippable**: plain objects, arrays, strings and
  * numbers, so the platform can store the position between moves and read it back.
  */
-import type { Seed } from '@nowplay/sdk/utils/prng';
+import type { Seed } from '@nowplay/sdk';
 
 /** A seat at the table, clockwise: 0 is P1, 1 is to its left, and so on. */
 export type Player = 0 | 1 | 2 | 3;

@@ -13,7 +13,7 @@ can play on your own machine.
 ## Use one
 
 ```sh
-npm install -g nowplay@0.2.0
+npm install -g nowplay@0.3.0
 git clone https://github.com/NowPlay-GG/nowplay-starters
 cd nowplay-starters/counter
 npm install
@@ -23,7 +23,16 @@ nowplay dev
 ```
 
 Each starter is what `nowplay init` scaffolds, with the starter's files
-written over it, and depends on `@nowplay/sdk` ^0.2.0.
+written over it, and depends on `@nowplay/sdk` ^0.3.0.
+
+## Submit one as your own
+
+Copy its directory, give it an id of yours (`"id"` in `nowplay.json`),
+then run `nowplay validate`: it names each other place the id is written,
+the cartridge and the package names, and what to change each to. Then run
+`npm test`: the fingerprint `engine/src/cartridge.test.ts` pins changes
+with the id, since the deals it plays are the id's, so pin the one it prints
+and leave `rulesVersion` as it is. Submit once it conforms.
 
 The guides are at [developers.nowplay.gg](https://developers.nowplay.gg).
 `nowplay mcp` serves every starter to your coding agent as

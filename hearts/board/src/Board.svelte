@@ -264,9 +264,13 @@
 
   /*
    * Wide and short, as a phone held sideways: the table beside the hand, so
-   * the board needs the height of one of them rather than both.
+   * the board needs the height of one of them rather than both. That is any
+   * touch screen 700px wide or more, so a tablet too; with a mouse, the hand
+   * sits under the table, as at any card table. The frame is as tall as the
+   * board, so its height cannot tell a sideways phone from a desktop; a finger
+   * for a pointer can.
    */
-  @media (min-width: 700px) {
+  @media (min-width: 700px) and (pointer: coarse) {
     /* The fan tilts past its box, so the columns keep a hand's width of air between them. */
     .board { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; column-gap: var(--space-7); }
     .table { --backs-card-w: 1.75rem; }

@@ -55,4 +55,18 @@ describe('the Hearts table', () => {
     expect(hand?.querySelectorAll('button')).toHaveLength(13);
     expect(document.querySelector('.actions button')?.textContent).toBe('Choose 3 more');
   });
+
+  // jsdom lays nothing out, so this reads the board's own stylesheet, as mounted. The hand goes
+  // under the table, as at every card table, except on a touch screen 700px wide or more (a phone
+  // held sideways, where both stacked would not fit, or a tablet). The frame is as tall as the board says, so a
+  // height query would be circular: a finger for a pointer is what tells that phone from a desktop.
+  it('puts the hand beside the table only on a wide touch screen, so a desktop gets it underneath', () => {
+    const rules = Array.from(document.styleSheets).flatMap((sheet) => Array.from(sheet.cssRules));
+    const beside = rules.filter(
+      (rule): rule is CSSMediaRule =>
+        rule instanceof CSSMediaRule &&
+        Array.from(rule.cssRules).some((r) => r instanceof CSSStyleRule && /^\.board\.svelte-/.test(r.selectorText) && r.style.getPropertyValue('grid-template-columns') !== ''),
+    );
+    expect(beside.map((rule) => rule.media.mediaText)).toEqual(['(min-width: 700px) and (pointer: coarse)']);
+  });
 });

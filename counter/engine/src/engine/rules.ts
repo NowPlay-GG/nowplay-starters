@@ -2,7 +2,7 @@
  * Counter's rules, as pure functions over `CounterState`. Nothing here knows
  * about the platform: `cartridge.ts` puts these into the platform's words.
  */
-import { seed32, type Seed } from '@nowplay/sdk/utils/prng';
+import { seed32, type Seed } from '@nowplay/sdk';
 import type { CounterMove, CounterState } from './types';
 
 /** The count that ends the game. */

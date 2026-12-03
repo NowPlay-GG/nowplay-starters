@@ -23,7 +23,7 @@
  * any order, sealed from the others, and the cards change hands when the last
  * seat commits. The position it resolves to does not depend on the order.
  */
-import { deriveSeed, rngFor, shuffleArray, type Seed } from '@nowplay/sdk/utils/prng';
+import { deriveSeed, rngFor, shuffleArray, type Seed } from '@nowplay/sdk';
 import { PLAYERS, type Card, type HeartsMove, type HeartsState, type Play, type Player, type Variant } from './types';
 
 export const RANKS = '23456789TJQKA';
