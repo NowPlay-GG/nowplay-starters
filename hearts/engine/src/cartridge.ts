@@ -5,7 +5,7 @@
  * `engine/src/engine/` is the game; this file is the game spoken in the
  * platform's words.
  */
-import { sameValue, type ActionValue, type CartridgeDeclaration, type CompactMove } from '@nowplay/sdk';
+import { exp, sameValue, type ActionValue, type CartridgeDeclaration, type CompactMove } from '@nowplay/sdk';
 import { applyMove, create, DECK, isOver, legalMoves, nextSeat, passersLeft, passOffset, passOptions, pointsOf, QUEEN_OF_SPADES, rankOf, SUITS, suitOf, trickWinner, compareCards } from './engine/rules';
 import { PLAYERS, SHOWN, type Card, type HeartsMove, type HeartsState, type HeartsView, type Player, type Variant } from './engine/types';
 import { HEARTS_FEATS } from './feats';
@@ -248,7 +248,7 @@ export const heartsCartridge: CartridgeDeclaration<HeartsState, HeartsMove, Seat
     const total = PLAYERS.map((q) => state.scores[q] + state.taken[q]);
     total[p] += handExcess(state.hands[p]);
     const others = (total.reduce((a, b) => a + b, 0) - total[p]) / 3;
-    return 1 / (1 + Math.exp((total[p] - others) / 15));
+    return 1 / (1 + exp((total[p] - others) / 15));
   },
 
   getStateForSeat: view,

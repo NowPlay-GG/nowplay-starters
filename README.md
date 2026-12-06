@@ -13,7 +13,7 @@ can play on your own machine.
 ## Use one
 
 ```sh
-npm install -g nowplay@0.3.0
+npm install -g nowplay@0.4.0
 git clone https://github.com/NowPlay-GG/nowplay-starters
 cd nowplay-starters/counter
 npm install
@@ -23,7 +23,7 @@ nowplay dev
 ```
 
 Each starter is what `nowplay init` scaffolds, with the starter's files
-written over it, and depends on `@nowplay/sdk` ^0.3.0.
+written over it, and depends on `@nowplay/sdk` ^0.4.0.
 
 ## Submit one as your own
 

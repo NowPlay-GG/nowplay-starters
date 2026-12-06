@@ -8,7 +8,7 @@
     "typecheck": "npm run typecheck --workspaces"
   },
   "devDependencies": {
-    "nowplay": "^0.3.0",
+    "nowplay": "^0.4.0",
     "typescript": "^5.9.3",
     "vitest": "^1.6.1"
   }
