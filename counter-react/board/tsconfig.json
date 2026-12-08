@@ -1,0 +1,18 @@
+{
+  // The board's typecheck program: a page, so it has the DOM where the rules
+  // do not, and JSX for React's automatic runtime, as the platform builds it.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["board.ts", "Counter.tsx"]
+}

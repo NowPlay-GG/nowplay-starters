@@ -1,0 +1,17 @@
+{
+  "id": "counter-react",
+  "title": "Counter (React)",
+  "tags": [],
+  "description": "Race the count to 20, one or two at a time.",
+  "rules": "The count starts somewhere from 0 to 9.\nTwo players take turns adding one or two to it.\nWhoever brings it to 20 or past wins.",
+  "art": { "cover": null, "screenshots": [] },
+  "previewVideoUrl": null,
+  "remixedFrom": null,
+  "listing": {
+    "variants": [],
+    "hasTutorial": false,
+    "hasLadder": false,
+    "hasFeats": false,
+    "botPersonalities": []
+  }
+}

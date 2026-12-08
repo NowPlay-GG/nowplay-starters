@@ -7,13 +7,14 @@ can play on your own machine.
 | Starter | What it shows |
 |---|---|
 | [Counter](counter/) | The smallest game that conforms: the required core, a deal from the seed, and a board with two buttons. |
+| [Counter (React)](counter-react/) | The counter, its board in React: function components, JSX, and the frame protocol joined once and rendered from each view. |
 | [Three in a Row](three-in-a-row/) | A board game with nothing hidden: a draw, describeAction, evaluate, a ladder, a feat, slow play, tests of the rules, and a board that takes clicks. |
 | [Hearts](hearts/) | A card game that hides its hands: four seats, a simultaneous pass, a sampler, variants, a tutorial, a ladder, feats, and a board on the card kit. |
 
 ## Use one
 
 ```sh
-npm install -g nowplay@0.4.0
+npm install -g nowplay@0.5.0
 git clone https://github.com/NowPlay-GG/nowplay-starters
 cd nowplay-starters/counter
 npm install
@@ -23,7 +24,7 @@ nowplay dev
 ```
 
 Each starter is what `nowplay init` scaffolds, with the starter's files
-written over it, and depends on `@nowplay/sdk` ^0.4.0.
+written over it, and depends on `@nowplay/sdk` ^0.5.0.
 
 ## Submit one as your own
 

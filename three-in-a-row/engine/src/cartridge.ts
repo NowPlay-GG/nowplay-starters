@@ -6,7 +6,7 @@
  */
 import type { CartridgeDeclaration, FeatDetector, LadderStep, SeatId } from '@nowplay/sdk';
 import { applyMove, create, isOver, legalMoves, openLines, winningSquares } from './engine/rules';
-import type { Player, ThreeInARowMove, ThreeInARowState } from './engine/types';
+import type { Player, ThreeInARowMove, ThreeInARowState, ThreeInARowView } from './engine/types';
 
 export const THREE_IN_A_ROW_SEATS = ['P1', 'P2'] as const satisfies readonly SeatId[];
 type Seat = (typeof THREE_IN_A_ROW_SEATS)[number];
@@ -15,6 +15,14 @@ type Seat = (typeof THREE_IN_A_ROW_SEATS)[number];
 export const seatOf = (player: Player): Seat => THREE_IN_A_ROW_SEATS[player];
 export const playerOf = (seat: SeatId): Player => (seat === 'P1' ? 0 : 1);
 const otherOf = (player: Player): Player => (player === 0 ? 1 : 0);
+
+/**
+ * The squares `seat` may mark, from what it sees: every empty one on its turn,
+ * none otherwise. The board imports this to know which squares to offer, and
+ * `validate` checks it against the rules at every position it plays through.
+ */
+export const legalFromView = (view: ThreeInARowView, seat: SeatId): ThreeInARowMove[] =>
+  view.toMove === playerOf(seat) ? legalMoves(view) : [];
 
 /** Each square in words, row by row from the top left. */
 const SQUARES = ['top left', 'top middle', 'top right', 'middle left', 'centre', 'middle right', 'bottom left', 'bottom middle', 'bottom right'];
@@ -90,6 +98,7 @@ export const threeInARowCartridge: CartridgeDeclaration<ThreeInARowState, ThreeI
   valueOf: () => null,
   /** Nothing is hidden: every seat and spectator sees the whole grid. */
   perfectInformation: true,
+  legalFromView,
   feats: [fork],
   ladder: THREE_IN_A_ROW_LADDER,
 };

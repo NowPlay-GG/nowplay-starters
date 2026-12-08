@@ -7,6 +7,7 @@
  * every move it sends, like any other player's.
  */
 import { joinHost, type BoardResult, type FrameView } from '@nowplay/sdk';
+import { legalFromView } from '../engine/src/cartridge';
 import type { ThreeInARowMove, ThreeInARowView } from '../engine/src/engine/types';
 
 /** The seat a side of the rules sits in, as `seatOf` in `cartridge.ts` maps it. */
@@ -47,13 +48,14 @@ function draw(view: ThreeInARowView | null, frame: FrameView): void {
     : frame.status !== 'finished' ? 'Game over.'
     : view.result === 'draw' ? 'A draw.'
     : `${name(view.result)} wins.`;
-  // A square can be pressed by the seat to move, while it is empty and no move of theirs is on its way.
-  const canMove = view !== null && frame.interactive && !frame.movePending && view.result === null && !frame.result;
+  // A square can be pressed when the engine's `legalFromView` offers it to this seat and no move of theirs is on its way.
+  const canMove = view !== null && frame.interactive && !frame.movePending && !frame.result;
+  const offered = new Set(canMove && frame.seat !== null ? legalFromView(view, frame.seat).map((move) => move.cell) : []);
   squares.forEach((square, cell) => {
     const mark = view?.cells[cell] ?? null;
     square.textContent = mark === null ? '' : MARKS[mark];
     square.setAttribute('aria-label', `${SQUARES[cell]}: ${mark === null ? 'empty' : MARKS[mark]}`);
-    square.disabled = !canMove || mark !== null;
+    square.disabled = !offered.has(cell);
   });
 }
 
