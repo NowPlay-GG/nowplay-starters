@@ -24,7 +24,9 @@ describe('a hearts score reads as the penalty points the table counts', () => {
 describe('the hearts cartridge conforms', () => {
   it('has nothing left to declare when every view, evaluate and sample is held to its twin, as nowplay validate runs it', () => {
     expect(checkCartridge(heartsCartridge, { listing: manifest.listing, twin })).toEqual([]);
-  });
+    // The minute `nowplay validate` gives the same check. A builder's vitest 4
+    // fails a test that ran past its timeout, synchronous or not.
+  }, 60_000);
 
   /**
    * Item 21. If this fails, the game plays differently: add one to

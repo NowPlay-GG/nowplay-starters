@@ -55,6 +55,19 @@ const handExcess = (hand: Card[]): number => handRisk(hand) - hand.length * CARD
 const inOrder = (move: HeartsMove): unknown =>
   move?.k === 'pass' && Array.isArray(move.cards) ? { ...move, cards: [...move.cards].sort() } : move;
 
+/**
+ * Two passes that cannot be one move: different lengths, or a card in one the
+ * other lacks. Told without sorting or copying, because a pass position offers
+ * 286 passes and a payload is read back against each; most pairs
+ * differ at their first card.
+ */
+const differentPasses = (a: HeartsMove, b: HeartsMove): boolean =>
+  a?.k === 'pass' &&
+  b?.k === 'pass' &&
+  Array.isArray(a.cards) &&
+  Array.isArray(b.cards) &&
+  (a.cards.length !== b.cards.length || a.cards.some((c) => !b.cards.includes(c)));
+
 /** A fresh 128-bit seed from `rng`, for a sample's future deals. */
 function wideSeedFrom(rng: () => number): `x${string}` {
   let hex = '';
@@ -136,7 +149,8 @@ function sample(state: HeartsState, seat: Seat, rng: () => number): HeartsState 
     state.exchanged === null
       ? null
       : PLAYERS.map((p) => (p === me ? clone(state.exchanged![me]) : { gave: [], got: [] }));
-  return { ...clone(state), seed: wideSeedFrom(rng), hands, passing, exchanged };
+  // Only what is kept is copied: the hands, the passes and the exchange are dealt above.
+  return { ...clone({ ...state, hands: [], passing: [], exchanged: null }), seed: wideSeedFrom(rng), hands, passing, exchanged };
 }
 
 export const heartsCartridge: CartridgeDeclaration<HeartsState, HeartsMove, Seat, Variant, HeartsView> = {
@@ -225,7 +239,7 @@ export const heartsCartridge: CartridgeDeclaration<HeartsState, HeartsMove, Seat
     return points === 0 ? null : { points: -points, note: 'you take the trick' };
   },
 
-  sameAction: (a, b) => sameValue(inOrder(a), inOrder(b)),
+  sameAction: (a, b) => !differentPasses(a, b) && sameValue(inOrder(a), inOrder(b)),
 
   /**
    * How well `seat` stands, in [0, 1]: its total against the table's, this
@@ -236,7 +250,7 @@ export const heartsCartridge: CartridgeDeclaration<HeartsState, HeartsMove, Seat
    * bot's budget gives each candidate one ply and judges it here, before the
    * cards change hands, or just after when its seat commits last. Without the
    * hand every pass is level and the bot passes at random
-   * (`bot.measure.test.ts` prices that). It counts through the play as well,
+   * (NowPlay's bot measurement prices that). It counts through the play as well,
    * shrinking with the hand, so the bar does not jump when the pass resolves.
    */
   evaluate(state, seat) {

@@ -21,7 +21,7 @@
  *
  * ## The curves, measured
  *
- * `bot.measure.test.ts` (`MEASURE_STARS=150`) simulates par as the platform
+ * NowPlay's own bot measurement simulates par as the platform
  * does (`simulateDeal` at `runsFor`, through `measureBots`) on 150 single
  * hands, and plays each deal from P1 against three house seats with three
  * stand-ins for a player: the rollout bot (decent, and playing differently

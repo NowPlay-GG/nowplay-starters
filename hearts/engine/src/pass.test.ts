@@ -118,6 +118,18 @@ describe('the pass', () => {
     expect(heartsCartridge.sameAction!(p1, other)).toBe(false);
   });
 
+  it('calls two passes one move only when they hold the same cards, whatever is sent', () => {
+    const same = (a: unknown, b: unknown) => heartsCartridge.sameAction!(a as HeartsMove, b as HeartsMove);
+    expect(same({ k: 'pass', cards: ['2C', '3C', '4C'] }, { k: 'pass', cards: ['4C', '2C', '3C'] })).toBe(true);
+    expect(same({ k: 'pass', cards: ['2C', '2C', '3C'] }, { k: 'pass', cards: ['2C', '3C', '3C'] })).toBe(false);
+    expect(same({ k: 'pass', cards: ['2C', '3C', '4C'] }, { k: 'pass', cards: ['2C', '3C'] })).toBe(false);
+    expect(same({ k: 'pass', cards: ['2C', '3C', '4C'] }, { k: 'pass', cards: ['2C', '3C', '5C'] })).toBe(false);
+    expect(same({ k: 'pass', cards: ['2C', '3C', '4C'] }, { k: 'pass', cards: '2C3C4C' })).toBe(false);
+    expect(same({ k: 'pass', cards: ['2C', '3C', '4C'] }, { k: 'play', c: '2C' })).toBe(false);
+    expect(same({ k: 'play', c: '2C' }, { k: 'play', c: '2C' })).toBe(true);
+    expect(same({ k: 'play', c: '2C' }, null)).toBe(false);
+  });
+
   it('refuses a second commit from a seat, and cards a seat does not hold', () => {
     const [p1] = commits();
     const after = rules.applyAction(opening, p1);

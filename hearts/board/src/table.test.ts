@@ -244,35 +244,12 @@ describe('game over, when the platform sends its result', () => {
     expect(said(table(after)!, after, t)).toBe('Game over: Di wins on 0 points. A bot played on for Bo.');
   });
 
-  it('counts a hand played to its end once, framed as an older live host framed it: the platform\'s result in the view\'s own `result`', () => {
-    // A one-hand game played out by real moves. An older live host sent its
-    // whole store, where the platform writes its own object into `result`
-    // for every game, a natural end included.
-    let s = create('x0123456789abcdef0123456789abcdef', 'single_hand');
-    for (let i = 0; i < 80 && s.result === null; i++) s = applyMove(s, legalMoves(s)[0]);
-    expect(s.result).not.toBeNull();
-    const own = table(frameOf(s, 'P1'))!;
-    const places = Object.fromEntries((['P1', 'P2', 'P3', 'P4'] as const).map((x, i) => [x, 1 + s.scores.filter((o) => o < s.scores[i]).length]));
-    const live = frameOf(s, 'P1', { result: { places, left: [], endReason: 'completed' } });
-    live.view = { ...(live.view as object), result: { matchId: 'm', winnerId: null, finishPositions: places, endReason: 'completed' } };
-    const t = table(live)!;
-    expect(t.seats.map((x) => x.total), 'the final hand counted once').toEqual(own.seats.map((x) => x.total));
-    expect(t.seats.map((x) => x.thisHand)).toEqual([0, 0, 0, 0]);
-    expect(t.handOver, 'the hand\'s summary stays').toBe(own.handOver);
-    expect(t.handOver).not.toBeNull();
-    expect(t.prompt).toBe(own.prompt);
-    expect(t.prompt).toMatch(/ on \d+ points?\.$/);
-  });
-
-  it('claims no score for a hand nobody scored, framed as live frames it: the platform\'s result in the view\'s own `result`', () => {
-    // On live the frame's view is the whole store, and GAME_OVER's payload has
-    // replaced Hearts' own `result` in it (a timeout mid-hand, here).
+  it('claims no score for a hand nobody scored, when the platform ends the game mid-hand', () => {
+    // A timeout mid-hand: the frame carries the platform's result, Hearts' view does not.
     const result = { places: { P1: 1, P2: 1, P3: 4, P4: 3 }, left: ['P3' as const, 'P4' as const], endReason: 'timeout' };
     const led = passed(deal);
     const mid = { ...applyMove(led, legalMoves(led)[0]), lastHand: { points: [3, 13, 0, 10], moon: null } };
-    const live = frameOf(mid, 'P1', { status: 'finished', result });
-    live.view = { ...(live.view as object), result: { matchId: 'm', winnerId: null, finishPositions: result.places, endReason: 'timeout' } };
-    const t = table(live)!;
+    const t = table(frameOf(mid, 'P1', { status: 'finished', result }))!;
     expect(t.prompt).toBe('Draw: you and Bo tied for first. A bot played on for Cy and Di.');
     expect(t.handOver, 'not the last hand\'s summary').toBeNull();
     expect(t.seats.map((s) => s.thisHand), 'this hand\'s points are not zeroed').toEqual(table(frameOf(mid, 'P1'))!.seats.map((s) => s.thisHand));
@@ -312,7 +289,18 @@ describe('the prompt on this seat’s turn', () => {
   it('says a move is on its way, not this seat’s own name, while it is pending', () => {
     expect(table(frameOf(mid({}), 'P1', { interactive: true, movePending: true }))!.prompt).toBe('Your move is on its way.');
     expect(table(frameOf(deal, 'P1', { interactive: true, movePending: true }))!.prompt).toBe('Your pass is on its way.');
-    expect(table(frameOf(mid({}), 'P1', { interactive: false }))!.prompt).toBe('Your turn.');
+  });
+
+  // A finished Learn Hearts hands the board a read-only view on this seat's turn.
+  it('claims no turn on a read-only view of this seat’s turn with no move in flight', () => {
+    expect(table(frameOf(mid({}), 'P1', { interactive: false }))!.prompt).toBe('');
+    expect(table(frameOf(deal, 'P1', { interactive: false }))!.prompt).toBe('Everyone chooses three cards to pass left.');
+  });
+
+  // Duel, Daily, Ladder, Tutorial and Showcase mark a move in flight with `interactive: false` alone.
+  it('says a move is on its way while the board’s own move is unanswered', () => {
+    expect(table(frameOf(mid({}), 'P1', { interactive: false }), true)!.prompt).toBe('Your move is on its way.');
+    expect(table(frameOf(deal, 'P1', { interactive: false }), true)!.prompt).toBe('Your pass is on its way.');
   });
 });
 

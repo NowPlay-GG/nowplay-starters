@@ -32,19 +32,26 @@
   let dealt = $state(false);
   /** One move a view, however fast the presses; opened by every fresh view. */
   const gate = moveGate();
+  /** A move this board sent that no fresh view has answered yet. */
+  let sent = $state(false);
 
   const host = joinHost({
     view(next) {
       // A view is new when its `seq` is, or when the same `seq` brings another
       // position: a screen that starts a new game on a mounted board (practice's
       // "New game", `nowplay dev`'s) numbers the new game's views from 0 again.
-      const fresh = next.seq !== drawn || JSON.stringify(next.view) !== JSON.stringify(frame?.view);
+      const moved = JSON.stringify(next.view) !== JSON.stringify(frame?.view);
+      const fresh = next.seq !== drawn || moved;
+      // A move is answered by a new position, or by the seat handed the move
+      // again (a refused move). A screen re-posts the same position under a new
+      // `seq`, not interactive, while the move is in flight: that answers nothing.
+      if (moved || (next.interactive && !next.movePending)) sent = false;
       const hold = holdFor(next, fresh ? -1 : drawn);
       frame = next;
       drawn = next.seq;
       if (fresh) {
         gate.view();
-        const t = table(next);
+        const t = table(next, sent);
         const sentence = t && said(t, next, prev);
         if (sentence) host.announce(sentence);
         if (t && prev?.phase === 'pass' && t.phase === 'play') passed = true;
@@ -57,8 +64,8 @@
     },
   });
 
-  const t = $derived(frame ? table(frame) : null);
-  const waiting = $derived(!frame || frame.movePending);
+  const t = $derived(frame ? table(frame, sent) : null);
+  const waiting = $derived(!frame || frame.movePending || sent);
   const need = $derived(t?.canPass ? 3 : 1);
   const ready = $derived(
     !!t && !waiting && selected.length === need && (t.canPass || (t.canPlay && !!t.playable?.includes(selected[0]))),
@@ -87,6 +94,7 @@
 
   function send() {
     if (!frame || !t || !ready || !gate.send()) return;
+    sent = true;
     host.move(t.canPass ? { k: 'pass', cards: [...selected].sort(compareCards) } : { k: 'play', c: selected[0] }, frame.seq);
   }
 
@@ -100,7 +108,9 @@
       return card ? `Play the ${cardName(card)}` : 'Choose a card';
     }
     if (t.phase === 'pass') return 'Waiting for the others';
-    return t.seats[0].toMove ? 'Your turn' : 'Waiting for your turn';
+    // This seat's turn on a read-only view, nothing sent (a finished lesson, a
+    // replay, a live match reconnecting): no turn to claim.
+    return t.seats[0].toMove ? 'Waiting' : 'Waiting for your turn';
   });
 
   // The height the board needs, whenever it changes.
@@ -114,8 +124,8 @@
 {#snippet chip(s: NonNullable<typeof t>['seats'][number])}
   <p class="chip" class:turn={s.toMove}>
     <span class="name">{s.name}</span>
-    <span class="pts">{s.total}<span class="hidden"> points</span></span>
-    {#if s.thisHand > 0}<span class="plus">+{s.thisHand}<span class="hidden"> this hand</span></span>{/if}
+    <span class="pts">{s.total}<span class="hidden">{' points'}</span></span>
+    {#if s.thisHand > 0}<span class="plus">+{s.thisHand}<span class="hidden">{' this hand'}</span></span>{/if}
     {#if s.committed}<span class="passed">passed</span>{/if}
   </p>
 {/snippet}
@@ -140,7 +150,8 @@
         {@render chip(t.seats[0])}
         {#if t.me === null}<CardBacks count={t.seats[0].cards} who={t.seats[0].name} />{/if}
       </section>
-      <p class="prompt">{t.prompt}</p>
+      <!-- Kept with no words, so the board's height holds from view to view. -->
+      <p class="prompt" aria-hidden={!t.prompt}>{t.prompt || '\u00a0'}</p>
       {#if t.handOver}<p class="note">{t.handOver}</p>{/if}
       {#if t.note}<p class="note">{t.note}</p>{/if}
       {#if t.passing.length > 0}
@@ -223,11 +234,13 @@
    * A narrow seat wraps: the points under the name, and the name over two lines
    * (between words, or inside a long one), so "Alexandra" and "Alexander" are
    * both read whole. Only a name longer than two lines is cut, at its end.
+   * The name has no width cap of its own: one would wrap it beside the points
+   * ("GallantWalrus9 80 / 181"). Uncapped, the chip wraps first, so a name that
+   * does not fit takes the row and the points go under all of it.
    */
   .name {
     font-weight: 700;
     min-width: 0;
-    max-width: 8em;
     overflow-wrap: anywhere;
     hyphens: auto;
     display: -webkit-box;

@@ -87,23 +87,22 @@ export interface TableModel {
   over: boolean;
 }
 
-export function table(frame: FrameView): TableModel | null {
+/**
+ * `sent`: this board has sent a move the host has not answered with a new
+ * view. Most screens mark a move in flight with `interactive: false` alone and
+ * re-post the same view, so `movePending` cannot say it by itself.
+ */
+export function table(frame: FrameView, sent = false): TableModel | null {
   const view = frame.view as HeartsView | null;
   if (view === null) return null;
   const me = frame.seat === null ? null : (HEARTS_SEATS.indexOf(frame.seat as (typeof HEARTS_SEATS)[number]) as Player);
   const bottom = me ?? 0;
   /**
    * The game is over on the board: the last hand is scored into `scores`.
-   *
-   * Read from the position: the thirteenth trick of the last hand is the only
-   * time `trickNo` reaches 13, since any other hand's deals the next. Not from
-   * `result` alone: an older live host sent the platform's whole store as the
-   * view, where the platform writes its own result object at every end, a
-   * hand played out as much as one a clock stopped. A current host sends
-   * Hearts' view alone. Hearts' own result, a seat or `'draw'`, still counts.
+   * Read from the position, since the thirteenth trick of the last hand is the
+   * only time `trickNo` reaches 13, or from Hearts' own result.
    */
-  // The `typeof` test exists only for an older host still in service; it goes once every host sends a board its view alone.
-  const played = view.trickNo >= 13 || (view.result !== null && typeof view.result !== 'object');
+  const played = view.trickNo >= 13 || view.result !== null;
   /** Over on the board, or ended by the platform before it was (everyone else stopped playing). */
   const over = played || !!frame.result;
   const at = (p: number): Player => ((bottom + p) % 4) as Player;
@@ -140,6 +139,7 @@ export function table(frame: FrameView): TableModel | null {
   const trick = shown.map((pl) => ({ side: sideOf(pl.p), who: who(pl.p), face: face(pl.c) }));
   const takenBy = view.trick.length === 0 && view.lastTrick ? who(view.lastTrick.winner) : null;
 
+  const inFlight = frame.movePending || sent;
   const prompt = ((): string => {
     if (over) {
       const places = frame.result?.places;
@@ -167,14 +167,16 @@ export function table(frame: FrameView): TableModel | null {
       return `${verdict}.${gone.length > 0 ? ` A bot played on for ${list(gone)}.` : ''}`;
     }
     if (view.phase === 'pass') {
-      if (me === null) return `Everyone chooses three cards to pass ${direction}.`;
+      const everyone = `Everyone chooses three cards to pass ${direction}.`;
+      if (me === null) return everyone;
       const to = nameOf(((me + offset) % 4) as Player);
-      if (passing.length === 0) return frame.movePending ? 'Your pass is on its way.' : `Choose three cards to pass ${direction}, to ${to}.`;
+      if (passing.length === 0) return inFlight ? 'Your pass is on its way.' : canPass ? `Choose three cards to pass ${direction}, to ${to}.` : everyone;
       const waiting = seats.filter((s) => !s.committed).map((s) => s.name);
       return `Passed to ${to}. Waiting for ${list(waiting)}.`;
     }
-    // This seat's turn, but no move to make here: one already sent, or a view the host does not let it move on.
-    if (!canPlay && view.toMove === me) return frame.movePending ? 'Your move is on its way.' : 'Your turn.';
+    // This seat's turn, but no move to make here: one already sent, or a read-only
+    // view (a finished tutorial), which claims no turn at all.
+    if (!canPlay && view.toMove === me) return inFlight ? 'Your move is on its way.' : '';
     if (!canPlay) return `${nameOf(view.toMove)} to play.`;
     if (view.trick.length > 0) return `Follow ${SUIT[view.trick[0].c[1]]} if you can.`;
     if (view.trickNo === 0) return 'Lead the two of clubs.';

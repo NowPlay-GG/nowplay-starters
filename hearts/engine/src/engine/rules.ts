@@ -39,9 +39,11 @@ export const suitOf = (c: Card): string => c[1];
 export const rankOf = (c: Card): number => RANKS.indexOf(c[0]);
 export const pointsOf = (c: Card): number => (c === QUEEN_OF_SPADES ? 13 : suitOf(c) === 'H' ? 1 : 0);
 
+/** Each card's place in `DECK`, which is already in `compareCards`' order: a sort is the hottest thing a sampler does. */
+const DECK_ORDER = new Map(DECK.map((c, i) => [c, i]));
+
 /** Clubs, diamonds, spades, hearts; low to high within each. */
-export const compareCards = (a: Card, b: Card): number =>
-  SUITS.indexOf(suitOf(a)) - SUITS.indexOf(suitOf(b)) || rankOf(a) - rankOf(b);
+export const compareCards = (a: Card, b: Card): number => DECK_ORDER.get(a)! - DECK_ORDER.get(b)!;
 
 /** How many seats round the table this hand passes: left 1, right 3, across 2, or no pass. */
 export function passOffset(handNo: number): 0 | 1 | 2 | 3 {
